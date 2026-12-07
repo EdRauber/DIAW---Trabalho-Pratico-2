@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" width="112" height="112" role="img" aria-labelledby="title">
+  <title id="title">Aluguel de Automóveis</title>
+  <rect x="4" y="4" width="104" height="104" rx="22" fill="#182433"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+    <path d="m26 54 7-14a7 7 0 0 1 6-4h34a7 7 0 0 1 6 4l7 14"/>
+    <path d="M27 54h58a7 7 0 0 1 7 7v10a4 4 0 0 1-4 4H24a4 4 0 0 1-4-4V61a7 7 0 0 1 7-7Z"/>
+    <path d="M27 75v6m58-6v6M47 66h18"/>
+  </g>
+  <path d="M30 64h7m38 0h7" stroke="#97c2ed" stroke-width="4" stroke-linecap="round"/>
+</svg>
