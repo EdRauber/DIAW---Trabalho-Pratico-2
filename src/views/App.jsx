@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ErroApi, requisitar } from './api.js';
+import Operacoes from './Operacoes.jsx';
 import { AcoesConta, FormularioCliente, FormularioLogin } from './formularios.jsx';
 
 const titulos = {
@@ -7,7 +8,7 @@ const titulos = {
   falha: 'Acesso do cliente',
   login: 'Acesso do cliente',
   cadastro: 'Criar conta',
-  perfil: 'Meu perfil'
+  perfil: 'Painel do cliente', agente: 'Painel do agente'
 };
 
 function mensagemDoErro(erro) {
@@ -19,6 +20,7 @@ export default function App() {
   const titulo = useRef(null);
   const [tela, setTela] = useState('carregando');
   const [cliente, setCliente] = useState(null);
+  const [conta, setConta] = useState(null);
   const [revisaoPerfil, setRevisaoPerfil] = useState(0);
   const [emailInicial, setEmailInicial] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -33,7 +35,11 @@ export default function App() {
       try {
         const sessao = await requisitar('/sessao', { signal });
         csrf.current = sessao.csrf;
-        if (sessao.autenticado) {
+        if (sessao.perfil === 'AGENTE') {
+          setConta(sessao);
+          setTela('agente');
+        } else if (sessao.autenticado) {
+          setConta(sessao);
           const perfil = await requisitar('/clientes/me', { signal });
           setCliente(perfil);
           setTela('perfil');
@@ -87,8 +93,13 @@ export default function App() {
     operar(async () => {
       const sessao = await escrever('/sessao', 'POST', dados);
       csrf.current = sessao.csrf;
-      setCliente(await requisitar('/clientes/me'));
-      setTela('perfil');
+      setConta(sessao);
+      if (sessao.perfil === 'AGENTE') {
+        setTela('agente');
+      } else {
+        setCliente(await requisitar('/clientes/me'));
+        setTela('perfil');
+      }
     });
   }
 
@@ -114,6 +125,7 @@ export default function App() {
     operar(async () => {
       await escrever(caminho, 'DELETE', dados);
       setCliente(null);
+      setConta(null);
       setEmailInicial('');
       setTela('carregando');
       try {
@@ -146,12 +158,24 @@ export default function App() {
         )}
         {tela === 'perfil' && cliente && (
           <>
-            <FormularioCliente key={revisaoPerfil} cliente={cliente} ocupado={ocupado} aoSalvar={atualizar} />
+            <details>
+              <summary>Meus dados</summary>
+              <FormularioCliente key={revisaoPerfil} cliente={cliente} ocupado={ocupado} aoSalvar={atualizar} />
+            </details>
             <AcoesConta
               ocupado={ocupado}
               aoSair={() => encerrarConta('/sessao', undefined, 'Você saiu da sua conta.')}
               aoExcluir={senha => encerrarConta('/clientes/me', { senha }, 'Conta desativada.')}
             />
+            <Operacoes conta={conta} escrever={escrever} />
+          </>
+        )}
+        {tela === 'agente' && conta && (
+          <>
+            <p>{conta.nome} · {conta.tipo === 'BANCO' ? 'Banco' : 'Empresa'}</p>
+            <button type="button" className="secundario" disabled={ocupado}
+              onClick={() => encerrarConta('/sessao', undefined, 'Você saiu da sua conta.')}>Sair</button>
+            <Operacoes conta={conta} escrever={escrever} />
           </>
         )}
       </main>

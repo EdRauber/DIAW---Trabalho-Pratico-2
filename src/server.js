@@ -2,7 +2,7 @@ import { once } from 'node:events';
 import * as connectMongo from 'connect-mongo';
 import mongoose from 'mongoose';
 import { criarApp } from './app.js';
-import { Cliente } from './models/Cliente.js';
+import { iniciarModelos } from './services/persistencia.js';
 
 const MongoStore = connectMongo.MongoStore ?? connectMongo.default;
 const { MONGODB_URI, SESSION_SECRET, PORT = 3000 } = process.env;
@@ -16,7 +16,7 @@ try {
   }
 
   await mongoose.connect(MONGODB_URI, { serverSelectionTimeoutMS: 8000 });
-  await Cliente.init();
+  await iniciarModelos();
 
   const store = MongoStore.create({
     client: mongoose.connection.getClient(),

@@ -4,6 +4,8 @@ import session from 'express-session';
 import { protegerEscrita } from './middleware/sessao.js';
 import { clientes } from './routes/clientes.js';
 import { sessoes } from './routes/sessoes.js';
+import { automoveis } from './routes/automoveis.js';
+import { pedidos } from './routes/pedidos.js';
 
 export function criarApp({ segredo, store, producao = false, confiarProxy = false }) {
   const app = express();
@@ -35,6 +37,8 @@ export function criarApp({ segredo, store, producao = false, confiarProxy = fals
   api.use(protegerEscrita);
   api.use('/sessao', sessoes);
   api.use('/clientes', clientes);
+  api.use('/automoveis', automoveis);
+  api.use('/pedidos', pedidos);
   api.use((req, res) => res.status(404).json({ erro: 'Rota não encontrada.' }));
   app.use('/api', api);
 
@@ -42,6 +46,7 @@ export function criarApp({ segredo, store, producao = false, confiarProxy = fals
   app.use((req, res) => res.status(404).send('Página não encontrada.'));
   app.use((erro, req, res, next) => {
     if (res.headersSent) return next(erro);
+    if (erro.mensagemPublica) return res.status(erro.status).json({ erro: erro.mensagemPublica });
     if (erro.type === 'entity.parse.failed' || erro.type === 'entity.too.large') {
       return res.status(erro.status).json({ erro: 'O corpo JSON da requisição é inválido ou muito grande.' });
     }
@@ -50,7 +55,7 @@ export function criarApp({ segredo, store, producao = false, confiarProxy = fals
       return res.status(422).json({ erro: `Confira os campos do cadastro: ${campos}.` });
     }
     if (erro.code === 11000) {
-      return res.status(409).json({ erro: 'Já existe um cadastro com esse CPF ou e-mail.' });
+      return res.status(409).json({ erro: 'Já existe um registro com CPF, e-mail, placa ou matrícula informados.' });
     }
     if (erro.name === 'VersionError' || erro.name === 'DocumentNotFoundError') {
       return res.status(409).json({ erro: 'O perfil mudou durante a operação. Recarregue a página.' });

@@ -1,6 +1,7 @@
 import { Cliente } from '../models/Cliente.js';
 import { conferirSenha, criarSenhaHash } from '../services/senhas.js';
 import { encerrarSessao } from '../middleware/sessao.js';
+import { desativarTitular } from '../services/persistencia.js';
 import { interpretarDados, senhaValida } from './dadosCadastro.js';
 
 function apresentar(cliente) {
@@ -47,8 +48,7 @@ export async function excluir(req, res) {
     return res.status(422).json({ erro: 'Confira a senha para confirmar a exclusão.' });
   }
 
-  req.cliente.ativo = false;
-  await req.cliente.save();
+  await desativarTitular(Cliente, req.cliente.id, 'CLIENTE', req.cliente.__v);
   await encerrarSessao(req, res);
   res.sendStatus(204);
 }

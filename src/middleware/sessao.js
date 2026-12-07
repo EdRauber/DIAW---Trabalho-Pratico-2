@@ -13,6 +13,7 @@ export function protegerEscrita(req, res, next) {
 }
 
 export function verificarSessao(req, res, next) {
+  if (req.session.agenteId) return res.status(403).json({ erro: 'Esta função é exclusiva do cliente.' });
   if (!req.session.clienteId) return res.status(401).json({ erro: 'Entre para acessar seu perfil.' });
   next();
 }

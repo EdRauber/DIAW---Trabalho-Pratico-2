@@ -8,6 +8,13 @@ export function FormularioLogin({ emailInicial, ocupado, aoEntrar, aoCadastrar }
     <section>
       <form onSubmit={enviar}>
         <label>
+          Perfil
+          <select name="perfil" defaultValue="CLIENTE">
+            <option value="CLIENTE">Cliente</option>
+            <option value="AGENTE">Agente</option>
+          </select>
+        </label>
+        <label>
           E-mail
           <input name="email" type="email" defaultValue={emailInicial} required maxLength={254} autoComplete="username" />
         </label>
